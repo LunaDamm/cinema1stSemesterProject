@@ -156,7 +156,7 @@ CREATE TABLE `showtimes` (
    movieID INT not null,
    theaterID INT not null,
    starts_at DATETIME not null,
-   price INT not null,
+   price DECIMAL(10,2) not null,
    is_featured TINYINT(1) NOT NULL DEFAULT 0,
    FOREIGN KEY (movieID) REFERENCES `movies`(movieID),
    FOREIGN KEY (theaterID) REFERENCES `theaters`(theaterID)
@@ -178,7 +178,7 @@ CREATE TABLE `bookings` (
    showtimeID INT not null,
    seat_row INT not null,
    seat_number INT not null,
-   price_paid INT not null,
+   price_paid DECIMAL not null,
    created_at TIMESTAMP not null default CURRENT_TIMESTAMP,
    UNIQUE KEY one_seat_per_showing (showtimeID, seat_row, seat_number),
    FOREIGN KEY (userID) REFERENCES `users`(userID),
