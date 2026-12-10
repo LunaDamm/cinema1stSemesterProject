@@ -130,17 +130,20 @@ try {
 
         case 'invoice_create':
             $statement = $pdo->prepare(
-                'INSERT INTO invoices (invoice_number, customer_name, customer_email, amount, status, notes)
-                 VALUES (:number, :name, :email, :amount, :status, :notes)'
+                "INSERT INTO invoices (invoice_number, userID, customer_name, customer_email, amount, status, notes)
+                 SELECT :number, userID, username, email, :amount, :status, :notes
+                 FROM users WHERE userID = :user_id AND role = 'user'"
             );
             $statement->execute([
                 'number' => trim((string) ($_POST['invoice_number'] ?? '')),
-                'name' => trim((string) ($_POST['customer_name'] ?? '')),
-                'email' => trim((string) ($_POST['customer_email'] ?? '')),
+                'user_id' => (int) ($_POST['user_id'] ?? 0),
                 'amount' => (float) ($_POST['amount'] ?? 0),
                 'status' => (string) ($_POST['status'] ?? 'draft'),
                 'notes' => trim((string) ($_POST['notes'] ?? '')),
             ]);
+            if ($statement->rowCount() !== 1) {
+                throw new RuntimeException('Select an existing customer account for the invoice.');
+            }
             redirect_admin('Invoice created.', 'invoices');
 
         case 'invoice_update':

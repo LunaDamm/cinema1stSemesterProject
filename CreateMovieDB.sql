@@ -202,14 +202,15 @@ CREATE TABLE `news` (
 CREATE TABLE `invoices` (
    invoiceID INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
    invoice_number VARCHAR(40) NOT NULL UNIQUE,
+   userID INT NOT NULL,
    bookingID INT NULL,
-   customer_first_name VARCHAR(255) NOT NULL,
-   customer_last_name VARCHAR(255) NOT NULL,
+   customer_name VARCHAR(255) NOT NULL,
    customer_email VARCHAR(255) NOT NULL,
    amount DECIMAL(10,2) NOT NULL,
    status ENUM('draft', 'sent', 'paid', 'void') NOT NULL DEFAULT 'draft',
    notes TEXT NOT NULL,
    issued_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+   FOREIGN KEY (userID) REFERENCES `users`(userID),
    FOREIGN KEY (bookingID) REFERENCES `bookings`(bookingID) ON DELETE SET NULL
 );
 

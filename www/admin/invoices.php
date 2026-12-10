@@ -4,7 +4,13 @@ declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 require __DIR__ . '/partials/layout.php';
 
-$invoices = $pdo->query('SELECT * FROM invoices ORDER BY issued_at DESC')->fetchAll();
+$invoices = $pdo->query(
+    'SELECT i.*, u.username AS account_username
+     FROM invoices i
+     JOIN users u ON u.userID = i.userID
+     ORDER BY i.issued_at DESC'
+)->fetchAll();
+$accounts = $pdo->query("SELECT userID, username, email FROM users WHERE role = 'user' ORDER BY username")->fetchAll();
 $csrf = e($_SESSION['csrf_token']);
 
 render_admin_header('Invoices', 'invoices');
@@ -15,8 +21,12 @@ render_admin_header('Invoices', 'invoices');
         <input type="hidden" name="csrf_token" value="<?= $csrf ?>">
         <input type="hidden" name="action" value="invoice_create">
         <input name="invoice_number" required placeholder="Invoice number" class="border border-stone-300 bg-transparent p-3 text-sm">
-        <input name="customer_name" required placeholder="Customer name" class="border border-stone-300 bg-transparent p-3 text-sm">
-        <input name="customer_email" required type="email" placeholder="Customer email" class="border border-stone-300 bg-transparent p-3 text-sm">
+        <select name="user_id" required class="border border-stone-300 bg-transparent p-3 text-sm">
+            <option value="">Select customer account</option>
+            <?php foreach ($accounts as $account): ?>
+                <option value="<?= (int) $account['userID'] ?>"><?= e($account['username']) ?> (<?= e($account['email']) ?>)</option>
+            <?php endforeach; ?>
+        </select>
         <input name="amount" required type="number" min="0" step=".01" placeholder="Amount" class="border border-stone-300 bg-transparent p-3 text-sm">
         <select name="status" class="border border-stone-300 bg-transparent p-3 text-sm"><option>draft</option><option>sent</option><option>paid</option><option>void</option></select>
         <textarea name="notes" placeholder="Notes" class="border border-stone-300 bg-transparent p-3 text-sm"></textarea>
@@ -29,7 +39,7 @@ render_admin_header('Invoices', 'invoices');
             <?php foreach ($invoices as $invoice): ?>
             <tr class="border-b border-stone-200">
                 <td class="p-4"><?= e($invoice['invoice_number']) ?></td>
-                <td class="p-4"><?= e($invoice['customer_name']) ?><br><span class="text-xs text-stone-500"><?= e($invoice['customer_email']) ?></span></td>
+                <td class="p-4"><?= e($invoice['customer_name']) ?><br><span class="text-xs text-stone-500">Account: <?= e($invoice['account_username']) ?> · <?= e($invoice['customer_email']) ?></span></td>
                 <td class="p-4">$<?= e($invoice['amount']) ?></td>
                 <td class="p-4">
                     <form method="post" action="actions.php" class="flex gap-2">
