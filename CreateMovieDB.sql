@@ -185,6 +185,41 @@ CREATE TABLE `bookings` (
    FOREIGN KEY (showtimeID) REFERENCES `showtimes`(showtimeID)
 );
 
+DELIMITER //
+CREATE TRIGGER `set_booking_price_before_insert`
+BEFORE INSERT ON `bookings`
+FOR EACH ROW
+BEGIN
+   DECLARE showtime_price DECIMAL(10,2);
+
+   SELECT price INTO showtime_price
+   FROM `showtimes`
+   WHERE showtimeID = NEW.showtimeID;
+
+   SET NEW.price_paid = showtime_price;
+END//
+
+CREATE TRIGGER `validate_booking_seat_before_insert`
+BEFORE INSERT ON `bookings`
+FOR EACH ROW
+BEGIN
+   DECLARE max_rows INT;
+   DECLARE max_seats_per_row INT;
+
+   SELECT t.seat_rows, t.seats_per_row
+   INTO max_rows, max_seats_per_row
+   FROM `showtimes` st
+   JOIN `theaters` t ON t.theaterID = st.theaterID
+   WHERE st.showtimeID = NEW.showtimeID;
+
+   IF NEW.seat_row < 1 OR NEW.seat_row > max_rows
+      OR NEW.seat_number < 1 OR NEW.seat_number > max_seats_per_row THEN
+      SIGNAL SQLSTATE '45000'
+         SET MESSAGE_TEXT = 'Seat is outside the theater capacity';
+   END IF;
+END//
+DELIMITER ;
+
 INSERT INTO `theaters` (name, seat_rows, seats_per_row) VALUES
    ('The Grandiose Cinema', 6, 10),
    ('The Medium One', 5, 8),
