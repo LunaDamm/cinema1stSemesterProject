@@ -44,7 +44,7 @@ $e = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES,
         <label class="mt-6 block text-xs uppercase tracking-widest">Username<input required name="username" class="mt-2 w-full border-b border-stone-400 bg-transparent p-2 outline-none"></label>
         <label class="mt-5 block text-xs uppercase tracking-widest">Password<input required type="password" name="password" class="mt-2 w-full border-b border-stone-400 bg-transparent p-2 outline-none"></label>
         <button class="mt-8 w-full bg-[#211b1a] px-5 py-3 text-xs uppercase tracking-widest text-[#f8e8bd]">Sign in</button>
-        <a href="admin/setup.php?role=user" class="mt-5 block text-center text-xs uppercase tracking-widest text-[#b43a2d]">Create a customer account</a>
+        <a href="signup.php" class="mt-5 block text-center text-xs uppercase tracking-widest text-[#b43a2d]">Create a customer account</a>
     </form>
 </main>
 </body>
