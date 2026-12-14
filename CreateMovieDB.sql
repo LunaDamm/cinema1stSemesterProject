@@ -178,7 +178,7 @@ CREATE TABLE `bookings` (
    showtimeID INT not null,
    seat_row INT not null,
    seat_number INT not null,
-   price_paid DECIMAL not null,
+   price_paid DECIMAL(10,2) not null,,
    created_at TIMESTAMP not null default CURRENT_TIMESTAMP,
    UNIQUE KEY one_seat_per_showing (showtimeID, seat_row, seat_number),
    FOREIGN KEY (userID) REFERENCES `users`(userID),
